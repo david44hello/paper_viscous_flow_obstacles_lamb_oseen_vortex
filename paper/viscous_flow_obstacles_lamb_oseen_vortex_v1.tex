@@ -1,0 +1,591 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Planar Viscous Flow Forgets Its Obstacles and Converges to the Lamb-Oseen Vortex, However Strong the Circulation},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\curl}{\operatorname{curl}}
+\newcommand{\uc}{u^{\chi}}
+\newcommand{\Rc}{R^{\chi}}
+\newcommand{\HH}{H}
+\newcommand{\XX}{X}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\nm}[1]{\|#1\|_2}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Convergence to the Lamb--Oseen vortex]{Planar Viscous Flow Forgets Its Obstacles and Converges to the Lamb--Oseen Vortex, However Strong the Circulation}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35Q30; Secondary 76D05, 35B40, 76D17}
+\keywords{Navier--Stokes equations, exterior domain, Lamb--Oseen vortex, long-time asymptotics, circulation at infinity, no-slip condition}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25769930}{December 29, 2026, 21:50 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/WSTFN.RXFWG}{mathpreprints.org/WSTFN.RXFWG}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove that planar viscous flow around obstacles converges to the self-similar Lamb--Oseen vortex, for every circulation at infinity and for every initial perturbation of finite energy, however large. The flow solves the incompressible Navier--Stokes equations in a smooth two-dimensional exterior domain with the no-slip condition. The initial velocity is the sum of a vortex of circulation $\alpha$ at infinity and an arbitrary field of finite energy, that is, a square integrable divergence free field tangent to the boundary. For every real $\alpha$ the solution converges in the energy norm, the $L^2$ norm of the velocity, to the Lamb--Oseen vortex of circulation $\alpha$, and the scaled gradient converges as well. We obtain no rate. Earlier results for exterior domains assume that the circulation lies below a threshold. Iftimie, Karch and Lacave proved scaled $L^p$ convergence for $2<p<\infty$ around one obstacle, and Gallay and Maekawa proved convergence in the energy norm and of the scaled gradient, with rates, for perturbations that also lie in $L^q$ for some $1<q<2$. Our proof shows that the energy of the perturbation stays bounded, and that every rescaled limit of the flow is a flow in the whole plane issued from a point vortex or from rest. Known uniqueness theorems then identify the limit.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/WSTFN.RXFWG}{mathpreprints.org/WSTFN.RXFWG} and \href{https://github.com/david44hello/paper_viscous_flow_obstacles_lamb_oseen_vortex/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-29, 21:50 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25769930}{doi:10.5281/zenodo.25769930} (latest \href{https://doi.org/10.5281/zenodo.25769929}{25769929}) \textperiodcentered{} \href{https://github.com/david44hello/paper_viscous_flow_obstacles_lamb_oseen_vortex/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_viscous_flow_obstacles_lamb_oseen_vortex/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+A viscous fluid fills the plane outside some obstacles and sticks to their boundary. Far away it circulates like a vortex. We prove that after a long time the obstacles are forgotten: the flow approaches the spreading Lamb--Oseen vortex with the same circulation. This holds for every circulation, and for every initial perturbation of finite energy. When the circulation lies below a threshold, results of this kind are due to Iftimie, Karch and Lacave \cite{IKL} and to Gallay and Maekawa \cite{GM}. This paper builds on the estimates in \cite{GM}.
+
+\subsection{Result}
+
+Let $\Omega\subset\R^2$ be a smooth exterior domain, that is, a connected open
+set with compact nonempty complement and smooth boundary. The complement may have
+several components. Consider
+\begin{equation}\label{ns}
+ u_t+(u\cdot\nabla)u=\Delta u-\nabla p,\quad \dv u=0\ \text{ in }\Omega,
+ \qquad u=0\ \text{ on }\partial\Omega .
+\end{equation}
+For $x=(x_1,x_2)$ let $x^\perp=(-x_2,x_1)$, let
+$\nabla^\perp\psi=(-\partial_2\psi,\partial_1\psi)$ and
+$\curl u=\partial_1u_2-\partial_2u_1$. Let $\HH=L^2_\sigma(\Omega)$ be the space
+of square integrable divergence free fields tangent to the boundary, $\PP$ the
+orthogonal projection onto it, and $A=-\PP\Delta$ the Stokes operator, a
+nonnegative injective self-adjoint operator with domain $D(A)$ and form domain
+$\XX=H^1_0(\Omega)\cap\HH$, which carries the full $H^1$ norm. We write
+$\norm\cdot_p$ for the $L^p$ norm and $\langle\cdot,\cdot\rangle$ for the $L^2$ inner
+product and its extension to duality pairings. Recall
+$\nm{A^{1/2}v}=\nm{\nabla v}$ on $\XX$. The Lamb--Oseen vortex is
+\begin{equation}\label{oseen}
+ \Theta(x,t)=\frac{1}{2\pi}\frac{x^\perp}{|x|^2}
+   \Big(1-\exp\Big(-\frac{|x|^2}{4(1+t)}\Big)\Big).
+\end{equation}
+It is smooth on $\R^2$, with value zero at $x=0$. Fix $\varrho_0\ge1$ with $\R^2\setminus\Omega\subset B(0,\varrho_0)$ and a smooth
+radial cutoff $0\le\chi\le1$ with $\chi=0$ for $|x|\le\varrho_0$ and $\chi=1$ for
+$|x|\ge2\varrho_0$. Put $\uc=\chi\Theta$.
+
+\begin{theorem}\label{main}
+Let $\alpha\in\R$ and $v_0\in\HH$. The solution of \eqref{ns} with
+$u(0)=\alpha\uc(0)+v_0$ satisfies
+\[
+ \lim_{t\to\infty}\Big(\nm{u(t)-\alpha\Theta(t)}
+   +t^{1/2}\nm{\nabla u(t)-\alpha\nabla\Theta(t)}\Big)=0 .
+\]
+Consequently $t^{1/2-1/p}\norm{u(t)-\alpha\Theta(t)}_{L^p(\Omega)}\to0$ for
+$2\le p<\infty$.
+\end{theorem}
+
+The solution is $u=\alpha\uc+v$ with the perturbation $v$ from Proposition~\ref{exist} below. We call
+$\alpha$ the circulation at infinity. It is the coefficient of the vortex in the
+data, and it is uniquely determined, since $\uc(0)\notin L^2(\Omega)$.
+
+\subsection{Earlier results}
+Table~\ref{tab} compares Theorem~\ref{main} with the results that we know. For papers with a link to arXiv, theorem numbers refer to the arXiv version.
+
+\begin{table}[ht]
+\centering\footnotesize\setlength{\tabcolsep}{3.3pt}
+\caption{Convergence to the Lamb--Oseen vortex of circulation $\alpha$: what was known, and what Theorem~\ref{main} adds. The column ``Data'' names the space of the initial vorticity in the first row, and of the initial perturbation of the vortex in the other rows. The last column is about the velocity. ``Scaled $L^p$'' means $t^{1/2-1/p}\norm{u(t)-\alpha\Theta(t)}_p\to0$, and ``scaled gradient'' means $t^{1/2}\nm{\nabla u(t)-\alpha\nabla\Theta(t)}\to0$. The thresholds $\alpha_0$, $\eps(q)$ and $\eps_*$ are explained in the text.}\label{tab}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & Domain & Circulation & Data & Convergence\\
+\midrule
+\cite[Thm.~1.2]{GW} & whole plane & every $\alpha$ & $L^1$ (vorticity) & scaled $L^p$, $2<p\le\infty$\\
+\cite[Thm.~1]{IKL} & one simply connected obstacle & $|\alpha|\le\alpha_0(\widetilde u_0,\Omega)$ & $L^2$ & scaled $L^p$, $2<p<\infty$\\
+\cite[Thm.~1.2]{GM} & every exterior domain & $|\alpha|\le\eps(q)$ & $L^2\cap L^q$, one $q\in(1,2)$ & $L^2$, scaled gradient, rate\\
+\cite[Cor.~1.4]{GM} & every exterior domain & $|\alpha|<\eps_*$, $\eps_*\ge4.956$ & $L^2\cap L^q$, all $q\in(1,2)$ & $L^2$\\
+Theorem~\ref{main} & every exterior domain & every $\alpha$ & $L^2$ & $L^2$, scaled gradient\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the whole plane, Gallay and Wayne
+\cite[Theorem 1.2]{GW} proved convergence for every integrable initial vorticity
+$\omega_0$, with $\alpha=\int_{\R^2}\omega_0\,dx$. The vorticity converges in scaled $L^p$
+norms for $1\le p\le\infty$, and the velocity given by the Biot--Savart law converges
+in scaled $L^p$ norms for $2<p\le\infty$. Around one simply connected obstacle, Iftimie, Karch
+and Lacave \cite[Theorem 1]{IKL} considered data $\alpha H_\Omega+\widetilde u_0$ with
+$\widetilde u_0\in\HH$, where $H_\Omega$ is the harmonic field tangent to the boundary
+with unit circulation. We orient it like $\Theta$. Their $x^\perp$ has the opposite
+sign. They proved scaled $L^p$ convergence of
+the velocity for $2<p<\infty$ if $|\alpha|\le\alpha_0(\widetilde u_0,\Omega)$. Since
+$H_\Omega(x)=\frac1{2\pi}|x|^{-2}x^\perp+O(|x|^{-2})$ at infinity, the difference
+$H_\Omega-\uc(0)$ lies in $\HH$, and such data are covered by Theorem~\ref{main} for
+every $\alpha$. In general exterior domains, Gallay and Maekawa
+\cite[Theorem 1.2]{GM} proved the convergence in Theorem~\ref{main} with the rate
+$O(t^{1/2-1/q})$ for $v_0\in\HH\cap L^q$, $1<q<2$, and $|\alpha|\le\eps(q)$. The
+threshold $\eps(q)$ obtained in their proof tends to zero as $q\to2$. If $v_0\in L^q$
+for all $q\in(1,2)$, then \cite[Corollary 1.4]{GM} gives $\nm{u(t)-\alpha\Theta(t)}\to0$
+for $|\alpha|<\eps_*$, with a universal constant $\eps_*\ge4.956$. This is the closest
+earlier result with an explicit bound on the circulation. Gallay
+\cite[p.~5]{G} writes about the restriction on the circulation ``which we believe is
+purely technical''. Theorem~\ref{main} removes it, and also the condition
+$v_0\in L^q$. We do not obtain a rate.
+
+We use the uniqueness of the plane flow issued from a point vortex of any circulation,
+\cite[Proposition~1.3]{GW} and \cite[Theorem~1.1]{GGL}.
+
+\subsection{Idea of the proof}
+
+Write $u=\alpha\uc+v$. The perturbation $v$ has finite energy, and it vanishes on the boundary for $t>0$. The proof has three steps.
+
+\emph{The energy of $v$ stays bounded (Section~\ref{sec:bounded}).} The energy inequality of Gallay and Maekawa, started at an arbitrary time $s$, bounds $\nm{v(T)}^2+\int_s^T\nm{\nabla v}^2\,dt$ by $C(\nm{v(s)}^2+1+\log\frac{1+T}{1+s})$. By itself this allows logarithmic growth. But in the time variable $\tau=\log(1+t)$ it also shows that over long intervals the scaled dissipation $(1+t)\nm{\nabla v}^2$ and its exponentially weighted average over the past are both of moderate size at most times. At such times the part of $v$ that belongs to spectral values of the Stokes operator above a small multiple of $(1+t)^{-1}$ carries a bounded energy. By Duhamel's formula the part below carries at most a bounded amount plus a small fraction of the weighted average of the past energy. So this average, once it is large, decays exponentially in $\tau$ at most times, and at the other times it grows at most at a fixed exponential rate. These other times are so rare that the decay wins. Hence the average is bounded, and so is the energy.
+
+\emph{Every rescaled limit of $v$ is zero (Sections~\ref{sec:plane} and~\ref{sec:limits}).} Suppose that $t^{1/4}\norm{v(t)}_4$ does not tend to zero. By the first step the fields $\lambda v(\lambda x,\lambda^2t)$ are bounded in the energy norm, uniformly in $\lambda$, and a sequence of them with $\lambda\to\infty$, translated if necessary, has a limit $V\ne0$. In the limit the obstacles shrink to a point, which a logarithmic cutoff removes, or they disappear at infinity. So $\alpha\Theta_*+V$, or $V$ itself, is a flow in the whole plane, where $\Theta_*$ is the Lamb--Oseen vortex issued from a point vortex at time zero. A bound on low frequencies shows that $V(t)$ tends weakly to zero as $t\to0$. So the limit flow starts from a point vortex, or from rest. We show that its vorticity is bounded in $L^1$. Then the uniqueness theorems of Gallay and Wayne \cite{GW} and of Gallagher, Gallay and Lions \cite{GGL} apply and give $V=0$, a contradiction.
+
+\emph{Back to the energy norm (Section~\ref{sec:end}).} The convergence in the scaled $L^4$ norm makes the products of $v$ with itself and with the vortex small in Duhamel's formula. This gives $\nm{v(t)}\to0$, and a smoothing estimate gives the convergence of the gradient.
+
+\section{The perturbation equation}
+
+With $u=\alpha\uc+v$,
+\begin{equation}\label{v}
+ v_t+Av=-\PP\dv F+\alpha\Rc,\qquad
+ F=v\otimes v+\alpha(\uc\otimes v+v\otimes\uc).
+\end{equation}
+Here $\Rc=\Delta\uc-\partial_t\uc=(\Delta\chi)\Theta+2(\nabla\chi\cdot\nabla)\Theta$
+is smooth, divergence free and supported in $\varrho_0\le|x|\le2\varrho_0$, and
+$(\uc\cdot\nabla)\uc$ is a gradient. By \cite[Lemmas 2.1, 2.2]{GM},
+\begin{align}
+ &\norm{\uc}_p\le C_p(1+t)^{\frac1p-\frac12}\ (2<p\le\infty),\qquad
+  \norm{\nabla\uc}_p\le C_p(1+t)^{\frac1p-1}\ (1<p\le\infty),\label{u}\\
+ &\norm{\Rc}_1+\nm{\Rc}\le \frac{C}{1+t},\qquad
+  |\langle\Rc,\phi\rangle|\le \frac{C}{1+t}\nm{\nabla\phi}\ \ (\phi\in\XX),\label{r}\\
+ &\nm{\uc(t)-\uc(s)}^2\le C\log\frac{1+t}{1+s}\qquad(0\le s\le t).\label{diff}
+\end{align}
+Constants $C$ may depend on $\Omega,\chi,\alpha$ and $v_0$, never on time. Fields in
+$H^1_0(\Omega)$ are extended by zero to the plane. Equation \eqref{v} is understood in the dual space $\XX'$ of $\XX$, and the term
+$\PP\dv F$ is defined by duality,
+\begin{equation}\label{dual}
+ \langle\PP\dv F,\phi\rangle=-\langle F,\nabla\phi\rangle\quad(\phi\in\XX),\qquad
+ \nm{e^{-rA}\PP\dv F}\le r^{-1/2}\nm F ,
+\end{equation}
+and the Gagliardo--Nirenberg inequality $\norm v_4^2\le C\nm v\nm{\nabla v}$ gives
+\begin{equation}\label{F}
+ \nm F\le\norm v_4^2+C(1+t)^{-1/2}\nm v
+      \le C\nm v\big(\nm{\nabla v}+(1+t)^{-1/2}\big).
+\end{equation}
+We also need the inequality
+\begin{equation}\label{sup}
+ \norm v_\infty\le C\nm v^{1/2}\nm{Av}^{1/2}\qquad(v\in D(A)).
+\end{equation}
+To prove it use $\norm{e^{-hA}f}_\infty\le Ch^{-1/2}\nm f$ for all $h>0$, a theorem of
+Dan and Shibata \cite[Theorem 1.2]{DS}, in $v=e^{-hA}v+\int_0^he^{-rA}Av\,dr$. This
+gives $\norm v_\infty\le C(h^{-1/2}\nm v+h^{1/2}\nm{Av})$. For $v\ne0$ take
+$h=\nm v/\nm{Av}$. For bounded $h$ the theorem is elementary: with $w=e^{-hA}f$ use
+$\norm w_\infty\le C\nm w^{1/2}\norm w_{H^2}^{1/2}$,
+$\norm w_{H^2}\le C(\nm{Aw}+\nm w)$ and $\nm{Aw}\le h^{-1}\nm f$. The theorem is needed for large $h$.
+
+\begin{proposition}\label{exist}
+For every $v_0\in\HH$ there is a unique
+$v\in C([0,\infty);\HH)\cap L^2_{\rm loc}([0,\infty);\XX)$ with $v(0)=v_0$ that solves
+\eqref{v}. For $0<\delta<T$ it satisfies
+$v\in C([\delta,T];\XX)\cap L^2(\delta,T;D(A))$ and $v_t\in L^2(\delta,T;\HH)$.
+Moreover $y=\nm{\nabla v}^2$ satisfies for almost every $t>0$
+\begin{equation}\label{y}
+ y'+\nm{Av}^2\le C\Big(\nm v^2y+\frac1{1+t}\Big)y+\frac{C(1+\nm v^2)}{(1+t)^2}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+This is standard. Existence is stated in \cite[Remark 3.3, Section 4]{GM}. We include
+a proof. Let $E_j$ be the spectral projection of $A$ on $[0,j]$. On its range
+$\nm{\nabla\phi}\le j^{1/2}\nm\phi$, so the equation
+$v_j'+Av_j=E_j(-\PP\dv F(v_j)+\alpha\Rc)$ with $v_j(0)=E_jv_0$ is an ordinary
+differential equation with a locally Lipschitz right side. Pairing with $v_j$, the
+terms in which $v_j$ or $\uc$ transports $v_j$ vanish, and \eqref{u}, \eqref{r} give
+\[
+ \frac{d}{dt}\nm{v_j}^2+\nm{\nabla v_j}^2
+ \le\frac C{1+t}\nm{v_j}^2+\frac C{(1+t)^2}.
+\]
+So $v_j$ exists for all times and is bounded in $L^\infty(0,T;\HH)\cap L^2(0,T;\XX)$.
+By \eqref{F} the fields $F(v_j)$ are bounded in $L^2(0,T;L^2)$, and $v_j'$ is bounded in
+$L^2(0,T;\XX')$. Since $\nm d^2\le\norm d_{\XX}\norm d_{\XX'}$ for the time differences
+$d=v_j(t+h)-v_j(t)$,
+\[
+ \int_0^{T-h}\nm{v_j(t+h)-v_j(t)}^2\,dt
+ \le2h\,\norm{v_j}_{L^2(0,T;\XX)}\norm{v_j'}_{L^2(0,T;\XX')} .
+\]
+With Rellich's theorem on bounded sets, a subsequence converges weakly in
+$L^2(0,T;\XX)$ and strongly in $L^2$ on bounded sets. Then
+$F(v_j)\rightharpoonup F(v)$ weakly in $L^2$. Since $E_j\phi\to\phi$ in $\XX$ and
+$E_jv_0\to v_0$, the limit solves \eqref{v} with $v(0)=v_0$, and
+$v_t\in L^2(0,T;\XX')$ gives continuity in $\HH$.
+
+Pairing the equation for $v_j$ with $Av_j$ and using \eqref{sup}, \eqref{u} and
+\eqref{r},
+\[
+ |\langle(v_j\cdot\nabla)v_j,Av_j\rangle|
+ \le C\nm{v_j}^{1/2}\nm{\nabla v_j}\nm{Av_j}^{3/2},
+\]
+and the remaining terms are at most
+$\frac14\nm{Av_j}^2+C(1+t)^{-1}\nm{\nabla v_j}^2+C(1+t)^{-2}(1+\nm{v_j}^2)$. This is
+\eqref{y} for $v_j$. Start at a time in $[\delta/2,\delta]$ where $\nm{\nabla v_j}^2$ is
+at most its mean. Gronwall's inequality bounds $v_j$ in
+$L^\infty(\delta,T;\XX)\cap L^2(\delta,T;D(A))$, and the equation bounds $v_j'$ in
+$L^2(\delta,T;\HH)$. The limit inherits these bounds, so $v\in C([\delta,T];\XX)$, the
+function $y$ is locally absolutely continuous on $(0,\infty)$, and the same computation
+gives \eqref{y} for $v$. If $d$ is the difference of two solutions
+with the same data, then
+$\frac{d}{dt}\nm d^2\le C(\nm{\nabla v}^2+(1+t)^{-1})\nm d^2$, hence $d=0$.
+\end{proof}
+
+\begin{lemma}\label{energy}
+For $0\le s<T$,
+\[
+ \nm{v(T)}^2+\int_s^T\nm{\nabla v}^2\,dt
+ \le C\Big(\nm{v(s)}^2+1+\log\frac{1+T}{1+s}\Big).
+\]
+\end{lemma}
+\begin{proof}
+This is a version of \cite[Proposition 4.1]{GM} that starts at time $s$. Freeze
+$b=\alpha\uc(T)$ and put $w=u-b=v+\alpha(\uc(t)-\uc(T))\in\HH$. As
+$(b\cdot\nabla)b$ is a gradient,
+\[
+ \tfrac12\tfrac{d}{dt}\nm w^2+\nm{\nabla w}^2
+  =-\langle(w\cdot\nabla)b,w\rangle-\langle\nabla b,\nabla w\rangle .
+\]
+By \eqref{u} the right side is at most
+$C(1+T)^{-1}(\nm w^2+1)+\frac12\nm{\nabla w}^2$. The time interval has length
+at most $1+T$, so Gronwall's inequality gives
+$\nm{w(T)}^2+\int_s^T\nm{\nabla w}^2\le C(\nm{w(s)}^2+1)$. Finally $w(T)=v(T)$,
+$\nm{w(s)}^2\le2\nm{v(s)}^2+C\log\frac{1+T}{1+s}$ by \eqref{diff}, and
+$\nm{\nabla(\uc(t)-\uc(T))}^2\le C(1+t)^{-1}$ for $t\le T$.
+\end{proof}
+
+\begin{lemma}\label{smooth}
+If $\nm{v}\le N$ on $[t/2,t]$ and $t\ge1$, then
+$t\nm{\nabla v(t)}^2+t\int_{3t/4}^t\nm{Av}^2\le C(N)$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{energy} bounds $\int_{t/2}^t y$ by $C(N)$. Hence
+$y(s_0)\le C(N)/t$ for some $s_0\in[t/2,3t/4]$, and Gronwall's inequality for \eqref{y}
+on $[s_0,t]$ gives both claims.
+\end{proof}
+
+\section{The energy of the perturbation stays bounded}\label{sec:bounded}
+
+\begin{proposition}\label{bounded}
+$\sup_{t\ge0}\nm{v(t)}<\infty$ and $\sup_{t\ge1}t\nm{\nabla v(t)}^2<\infty$.
+\end{proposition}
+\begin{proof}
+Let $\tau=\log(1+t)$, $n(\tau)=\nm{v(t)}^2$ for $\tau\ge0$ and
+$D(\tau)=(1+t)\nm{\nabla v(t)}^2$ for $\tau>0$. For a nonnegative locally integrable function $h$ on
+$[0,\infty)$ let $\avg h(\tau)=\int_0^\tau e^{-(\tau-\sigma)/2}h(\sigma)\,d\sigma$,
+so $\avg h'=h-\frac12\avg h$ almost everywhere. Write $m=\avg n$.
+Lemma~\ref{energy} reads
+\begin{equation}\label{e1}
+ n(\tau)+\int_\sigma^\tau D\le C_1\big(n(\sigma)+1+\tau-\sigma\big),\qquad
+ 0\le\sigma<\tau .
+\end{equation}
+Multiply \eqref{e1} by $\frac12e^{-(\tau-\sigma)/2}$, integrate over
+$\sigma\in[0,\tau]$, and add $e^{-\tau/2}$ times the case $\sigma=0$. The total weight
+is one, and the left side becomes $n(\tau)+\avg D(\tau)$, since
+$e^{-(\tau-r)/2}=e^{-\tau/2}+\frac12\int_0^re^{-(\tau-\sigma)/2}d\sigma$. So
+\begin{equation}\label{avgs}
+ n+\avg D\le C_2(1+m),
+\end{equation}
+where $C_2$ depends only on $C_1$ and $n(0)$.
+
+\emph{Low and high frequencies.} Let $E_\lambda$ be the spectral projection of
+$A$ on $[0,\lambda]$. For $\phi\in\HH$ we have
+$\nm{\nabla E_\lambda\phi}\le\lambda^{1/2}\nm\phi$. So \eqref{dual} and \eqref{r} give
+$\nm{E_\lambda\PP\dv F}\le\lambda^{1/2}\nm F$ and
+$\nm{E_\lambda\Rc}\le C\lambda^{1/2}(1+t)^{-1}$. Take $\lambda=\rho^2/(1+T)$ and
+$\tau=\log(1+T)$, and apply $E_\lambda$ to Duhamel's formula for \eqref{v} on $[0,T]$. By
+\eqref{F} and $dt=e^\sigma d\sigma$,
+\[
+ \nm{E_\lambda v(T)}\le\nm{v_0}
+  +C\rho\int_0^\tau e^{-(\tau-\sigma)/2}n^{1/2}(D^{1/2}+1)\,d\sigma
+  +C\rho\,\tau e^{-\tau/2}.
+\]
+The remaining part satisfies
+$\nm{(1-E_\lambda)v(T)}^2\le\lambda^{-1}\nm{\nabla v(T)}^2=D(\tau)/\rho^2$.
+By the Cauchy--Schwarz inequality, for every $\rho\in(0,1]$ and $\tau>0$,
+\begin{equation}\label{n}
+ n\le\rho^{-2}D+C_3+C_3\rho^2 m\,(1+\avg D).
+\end{equation}
+
+\emph{Choice of constants.} The constants $C_1,C_2,C_3$ are fixed. Put
+\[
+ C_4=3C_1(C_2+1)+2C_2,\qquad K=\max\{1,8(2C_2+\tfrac14)C_4\}.
+\]
+Then choose $\rho\in(0,1]$ with $C_3\rho^2(1+K)\le\frac18$, and finally
+$M\ge\max\{1,8(C_3+K\rho^{-2})\}$. Let $G$ be the set of times where $D\le K$ and
+$\avg D\le K$. By \eqref{n}, $n\le\frac18m+C_3+K\rho^{-2}\le\frac14m$ on
+$G\cap\{m\ge M\}$. Where $m\ge M$ we thus have
+\[
+ m'\le-\tfrac14m\ \text{ on }G,\qquad m'\le2C_2m\ \text{ elsewhere,}
+\]
+the second by \eqref{avgs}.
+
+\emph{Density argument.} Suppose $m(\tau_1)>M$ and let $\sigma$ be the last earlier time
+with $m(\sigma)=M$. It exists since $m(0)=0$. Put $\ell=\tau_1-\sigma$. From
+$\avg D'=D-\frac12\avg D$, \eqref{e1} and \eqref{avgs},
+\[
+ \int_\sigma^{\tau_1}(D+\avg D)\le3\int_\sigma^{\tau_1}D+2\avg D(\sigma)
+ \le3C_1\big(C_2(1+M)+1+\ell\big)+2C_2(1+M)\le C_4(M+1+\ell).
+\]
+So $[\sigma,\tau_1]\setminus G$ has measure at most $C_4(M+1+\ell)/K$, and
+\[
+ \log\frac{m(\tau_1)}{M}\le-\frac\ell4
+  +\Big(2C_2+\frac14\Big)\frac{C_4}{K}(M+1+\ell)\le\frac{M+1}8 .
+\]
+Hence $m$ is bounded, and by \eqref{avgs} so is $n$. The gradient bound is
+Lemma~\ref{smooth}.
+\end{proof}
+
+By \eqref{F}, $\nm{F(t)}\le Ct^{-1/2}$ for $t\ge1$, and
+$\int_0^1\nm F\,dt<\infty$. This yields the bound that replaces decay of the
+data at infinity.
+
+\begin{lemma}\label{low}
+For $t\ge1$ and $\phi\in\XX$,
+\[
+ |\langle v(t),\phi\rangle|\le\nm{e^{-tA}v_0}\,\nm\phi+Ct^{1/2}\nm{\nabla\phi}.
+\]
+\end{lemma}
+\begin{proof}
+Pair Duhamel's formula with $\phi$, move the semigroup onto $\phi$, and use
+$\nm{\nabla e^{-(t-s)A}\phi}\le\nm{\nabla\phi}$, $\int_0^t\nm F\le Ct^{1/2}$ and
+\eqref{r}.
+\end{proof}
+Note that $\nm{e^{-tA}v_0}\to0$ as $t\to\infty$, because $A$ is nonnegative and
+injective.
+
+\section{A uniqueness statement in the whole plane}\label{sec:plane}
+
+Let
+\[
+ \Theta_*(x,t)=\frac1{2\pi}\frac{x^\perp}{|x|^2}
+   \Big(1-\exp\Big(-\frac{|x|^2}{4t}\Big)\Big),\qquad
+ g(x,t)=\frac1{4\pi t}\exp\Big(-\frac{|x|^2}{4t}\Big)=\curl\Theta_* .
+\]
+
+\begin{proposition}\label{plane}
+Let $\beta\in\R$ and let $V\in C((0,\infty);L^2_\sigma(\R^2))$ satisfy
+$\sup_{t>0}(\nm{V}+t^{1/2}\nm{\nabla V})<\infty$. Suppose $\beta\Theta_*+V$ solves
+the Navier--Stokes equations in $\R^2\times(0,\infty)$ in the sense of distributions,
+tested with divergence free fields, and $V(t)\rightharpoonup0$
+weakly in $L^2$ as $t\to0$. Then $V=0$.
+\end{proposition}
+\begin{proof}
+Let $F=V\otimes V+\beta(\Theta_*\otimes V+V\otimes\Theta_*)$. Then
+$\nm{F(r)}\le Cr^{-1/2}$. So Duhamel's formula holds between any two positive times
+$s<t$. Let $s\to0$. The term $e^{(t-s)\Delta}V(s)$ tends weakly to zero, and the integral converges in
+$L^2$, so
+\begin{equation}\label{duh}
+ V(t)=-\int_0^te^{(t-r)\Delta}\PP\dv F(r)\,dr .
+\end{equation}
+
+\emph{Step 1. $\norm{V(t)}_q\le C_qt^{1/q-1/2}$ for $1<q<2$.} Choose $1<p<q$ with
+$\frac1p-\frac1q<\frac12$, and $\frac1a=\frac1p-\frac12$, so $a>2$. Then
+$\norm F_p\le\norm V_{2p}^2+C\norm{\Theta_*}_a\nm V\le Cr^{1/p-1}$. The operator
+$e^{t\Delta}\PP\dv$ has norm $Ct^{-1/2-1/p+1/q}$ from $L^p$ to $L^q$, and
+\eqref{duh} gives the claim.
+
+\emph{Step 2. $\omega=\curl V$ is bounded in $L^1$.} We have
+\[
+ \omega_t=\Delta\omega-\dv G,\qquad
+ G=V\omega+\beta\Theta_*\omega+\beta Vg .
+\]
+First, $\norm G_{4/3}\le C(\norm V_4+\norm{\Theta_*}_4)\nm\omega
++C\norm V_4\nm g\le Cr^{-3/4}$. Starting at time $t/2$ and using Step 1 with
+$q=4/3$ for $\curl e^{t\Delta/2}V(t/2)$, we get
+$\norm{\omega(t)}_{4/3}\le Ct^{-1/4}$. Consequently
+\[
+ \norm G_1\le\nm V(\nm\omega+C\nm g)+C\norm{\Theta_*}_4\norm\omega_{4/3}
+ \le Cr^{-1/2}.
+\]
+Now start at time $s\to0$. The term $\curl e^{(t-s)\Delta}V(s)$ tends to zero in
+the sense of distributions, so $\norm{\omega(t)}_1\le
+C\int_0^t(t-r)^{-1/2}r^{-1/2}dr=C$.
+
+\emph{Step 3. Conclusion.} Let $U=\beta\Theta_*+V$ and $W=\beta g+\omega=\curl U$. Then
+$W$ is bounded in $L^1$ and $W_t=\Delta W-\dv(UW)$. On compact subsets of $(0,\infty)$,
+$U$ is bounded in $L^8$ and $W$ in $L^1\cap L^2$, so $UW$ is bounded in $L^{8/5}$. The
+operator $e^{r\Delta}\dv$ has norm $Cr^{-7/8}$ from $L^{8/5}$ to $L^4$, and from
+$L^{8/3}$ to $L^\infty$. Two applications of Duhamel's formula on shorter intervals show
+that $W$ is bounded in $L^4$ and then in $L^\infty$. Moreover $W$ is continuous on
+$(0,\infty)$ with values in $L^1\cap L^\infty$. Indeed the part of the Duhamel integral
+close to its upper end is uniformly small, since $r^{-7/8}$ is integrable at zero, and the
+rest is continuous in time by the smoothness of the heat kernel. In $L^1$ use that
+$UW=G+\beta^2\Theta_*g$ is bounded in $L^1$ and that $e^{r\Delta}\dv$ has norm
+$Cr^{-1/2}$.
+
+For $\phi\in C_c^\infty(\R^2)$ we have
+$\int\omega\phi\,dx=-\int V\cdot\nabla^\perp\phi\,dx\to0$ as $t\to0$. By density
+and the $L^1$ bound, $W$ converges to $\beta\delta$ as $t\to0$, tested
+against continuous functions vanishing at infinity. The velocity
+$U$ is the Biot--Savart field of $W$. Indeed the difference of the two fields is
+divergence free and curl free, hence harmonic, and lies in the sum of $L^2$ and weak
+$L^2$, so it vanishes by the mean value property. By
+\cite[Theorem 1.1]{GGL}, see also \cite[Proposition 1.3]{GW}, $W=\beta g$. So
+$\curl V=0$, $\dv V=0$ and $V\in L^2$, hence $V=0$.
+\end{proof}
+
+\section{Rescaled limits}\label{sec:limits}
+
+\begin{proposition}\label{four}
+$t^{1/4}\norm{v(t)}_4\to0$ as $t\to\infty$.
+\end{proposition}
+\begin{proof}
+Otherwise there are $t_k\to\infty$ and $c>0$ with
+$t_k^{1/4}\norm{v(t_k)}_4\ge c$. Put $\lambda_k=t_k^{1/2}$ and
+$v_k(x,t)=\lambda_kv(\lambda_kx,\lambda_k^2t)$. By Proposition~\ref{bounded}
+\begin{equation}\label{kb}
+ \nm{v_k(t)}+t^{1/2}\nm{\nabla v_k(t)}\le C,\qquad t\ge\lambda_k^{-2}.
+\end{equation}
+Covering the plane by unit balls with bounded overlap and using the local
+Gagliardo--Nirenberg inequality,
+\[
+ \norm f_4^4\le C\Big(\sup_{y\in\R^2}\int_{B(y,1)}|f|^2\,dx\Big)\norm f_{H^1}^2 .
+\]
+As $\norm{v_k(1)}_4\ge c$ and $\norm{v_k(1)}_{H^1}\le C$ by \eqref{kb}, there are $y_k\in\R^2$ with
+$\int_{B(y_k,1)}|v_k(1)|^2\ge c'>0$. Pass to a subsequence so that either $y_k$
+converges, and put $z_k=0$, or $|y_k|\to\infty$, and put $z_k=y_k$. Let
+$V_k(x,t)=v_k(x+z_k,t)$. The rescaled obstacle has diameter $O(\lambda_k^{-1})$. It
+shrinks to the origin in the first case and leaves every ball in the second.
+
+\emph{Compactness.} For $h>0$, \eqref{v}, \eqref{dual} and \eqref{r} give
+\[
+ \nm{v(t+h)-v(t)}\le h^{1/2}\nm{\nabla v(t)}
+  +C\int_t^{t+h}\frac{\nm{F(s)}+(1+s)^{-1}}{(t+h-s)^{1/2}}\,ds
+  \le C(h/t)^{1/2},\qquad t\ge1.
+\]
+This bound is invariant under the scaling. So the $V_k$ are uniformly equicontinuous in
+$L^2(\R^2)$ on compact subsets of $(0,\infty)$. With \eqref{kb} and Rellich's theorem a
+subsequence converges in $C([\delta,\delta^{-1}];L^2(B))$, hence also in $L^4(B)$
+uniformly in these times, for every $\delta\in(0,1)$ and every ball $B$. The bounds
+\eqref{kb} and the equicontinuity hold on every ball with constants independent of it,
+so they pass to the limit $V$ on the whole plane. Hence
+$V\in C((0,\infty);L^2_\sigma(\R^2))$ satisfies the bounds in
+Proposition~\ref{plane}, and $V(1)\ne0$.
+
+\emph{Test fields that vanish on the obstacle.} In the first case let
+$\Phi=\nabla^\perp\Psi$ with $\Psi\in C_c^\infty(\R^2\times(0,\infty))$. Let
+$\eps_k$ be a large multiple of $\lambda_k^{-1}$, so that the obstacle lies in
+$B(0,\eps_k)$. Let $\eta_k$ be a logarithmic cutoff, zero for $|x|\le\eps_k$ and
+one for $|x|\ge\eps_k^{1/2}$, with
+$|x||\nabla\eta_k|+|x|^2|\nabla^2\eta_k|\le C/\log(1/\eps_k)$. Put
+\[
+ \Phi_k=\nabla^\perp\big(\eta_k(\Psi-\Psi(0,t))\big)
+       =\eta_k\Phi+(\Psi-\Psi(0,t))\nabla^\perp\eta_k .
+\]
+Since $|\Psi-\Psi(0,t)|\le C|x|$, the fields $\Phi_k$ are bounded, have compact support,
+and $\Phi_k\to\Phi$ in $H^1$, $\partial_t\Phi_k\to\partial_t\Phi$ in $L^2$, uniformly
+in time. Indeed the new terms in $\nabla\Phi_k$ are at most
+$C/(|x|\log(1/\eps_k))$ on $\eps_k\le|x|\le\eps_k^{1/2}$, with $L^2$ norm
+$O(\log(1/\eps_k)^{-1/2})$.
+
+\emph{Equation of the limit.} Use $\Phi_k$ in the weak form of the rescaled
+equation. The rescaled $\uc$ is bounded in $L^\infty$ on compact time intervals
+and tends to $\Theta_*$ in $L^4_{\rm loc}$. The rescaled $\Rc$ has $L^1$ norm
+$O(\lambda_k^{-1}t^{-1})$ by \eqref{r}, so it disappears. Therefore
+$\alpha\Theta_*+V$ solves the Navier--Stokes equations in the plane. In the
+second case fixed test fields may be used, the translated vortex tends to zero
+locally uniformly, and $V$ itself is a solution.
+
+\emph{Initial value.} Let $\phi=\nabla^\perp\psi$ with $\psi\in C_c^\infty$, and
+let $\phi_k$ be built in the same way in the first case, $\phi_k=\phi$ in the
+second. Lemma~\ref{low} at time $\lambda_k^2t$, applied to
+$\lambda_k^{-1}\phi_k(x/\lambda_k-z_k)$, gives
+\[
+ |\langle V_k(t),\phi_k\rangle|\le\nm{e^{-\lambda_k^2tA}v_0}\nm{\phi_k}
+   +Ct^{1/2}\nm{\nabla\phi_k}
+\]
+for $t\ge\lambda_k^{-2}$. Letting $k\to\infty$ we get
+$|\langle V(t),\phi\rangle|\le Ct^{1/2}\nm{\nabla\phi}$ for all $t>0$.
+Such $\phi$ are dense in $L^2_\sigma(\R^2)$ and $V$ is bounded in $L^2$, so $V(t)$ tends
+weakly to zero as $t\to0$.
+Proposition~\ref{plane}, with $\beta=\alpha$ or $\beta=0$, gives $V=0$, contrary
+to $V(1)\ne0$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{main}}\label{sec:end}
+
+\emph{Energy norm.} By \eqref{u} and Proposition~\ref{four},
+$\nm{F(r)}\le\norm v_4^2+C\norm{\uc}_4\norm v_4=o(r^{-1/2})$ as $r\to\infty$. For
+$1<S<t$, Duhamel's formula, \eqref{dual} and \eqref{r} give
+\[
+\begin{aligned}
+ \nm{v(t)}\le{}&\nm{e^{-tA}v_0}
+  +C\int_0^S\frac{\nm{F(r)}+(1+r)^{-1}}{(t-r)^{1/2}}\,dr\\
+  &+C\sup_{r\ge S}r^{1/2}\big(\nm{F(r)}+(1+r)^{-1}\big)
+   \int_S^t\frac{dr}{(t-r)^{1/2}r^{1/2}} .
+\end{aligned}
+\]
+The last integral is at most $\pi$. Let $t\to\infty$ with $S$ fixed. The first two terms
+tend to zero, since $\nm F$ is integrable on $[0,S]$. Then let $S\to\infty$. So
+$\nm{v(t)}\to0$.
+
+\emph{Gradient.} Let $0<\theta<\frac14$. By Lemma~\ref{smooth} there is
+$s\in[(1-\theta)t,t]$ with $\nm{Av(s)}\le C\theta^{-1/2}t^{-1}$, so
+$t\nm{\nabla v(s)}^2\le t\nm{v(s)}\nm{Av(s)}\le C\theta^{-1/2}\nm{v(s)}$.
+By Proposition~\ref{bounded} the right side of \eqref{y} is $O(t^{-2})$ on $[s,t]$.
+Integration gives
+$t\nm{\nabla v(t)}^2\le C\theta^{-1/2}\nm{v(s)}+C\theta$ with $C$ independent of
+$\theta$. Let $t\to\infty$ and then $\theta\to0$.
+
+Finally $\nm{\uc-\Theta}+\nm{\nabla\uc-\nabla\Theta}=O(t^{-1})$ on $\Omega$, and
+the $L^p$ statement follows from the Gagliardo--Nirenberg inequality for $v$ and
+the bound $|\Theta|\le C/t$ where $\chi\ne1$. \qed
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{DS} W.~Dan and Y.~Shibata, \emph{Remark on the $L_q$--$L_\infty$ estimate
+of the Stokes semigroup in a 2-dimensional exterior domain}, Pacific J. Math.
+\textbf{189} (1999), 223--239.
+\bibitem{GGL} I.~Gallagher, Th.~Gallay and P.-L.~Lions, \emph{On the uniqueness of
+the solution of the two-dimensional Navier--Stokes equation with a Dirac mass as
+initial vorticity}, Math. Nachr. \textbf{278} (2005), 1665--1672,
+\href{https://arxiv.org/abs/math/0410344}{arXiv:math/0410344}
+\bibitem{G} Th.~Gallay, \emph{Long-time asymptotics for the Navier--Stokes
+equation in a two-dimensional exterior domain}, Journ\'ees \'EDP 2012,
+\href{https://arxiv.org/abs/1212.1582}{arXiv:1212.1582}
+\bibitem{GM} Th.~Gallay and Y.~Maekawa, \emph{Long-time asymptotics for
+two-dimensional exterior flows with small circulation at infinity}, Anal. PDE
+\textbf{6} (2013), 973--991,
+\href{https://arxiv.org/abs/1202.4969}{arXiv:1202.4969}
+\bibitem{GW} Th.~Gallay and C.~E.~Wayne, \emph{Global stability of vortex
+solutions of the two-dimensional Navier--Stokes equation}, Comm. Math. Phys.
+\textbf{255} (2005), 97--129,
+\href{https://arxiv.org/abs/math/0402449}{arXiv:math/0402449}
+\bibitem{IKL} D.~Iftimie, G.~Karch and C.~Lacave, \emph{Asymptotics of solutions to
+the Navier--Stokes system in exterior domains}, J. London Math. Soc. \textbf{90} (2014),
+785--806, \href{https://arxiv.org/abs/1107.2054}{arXiv:1107.2054}
+\end{thebibliography}
+
+\end{document}

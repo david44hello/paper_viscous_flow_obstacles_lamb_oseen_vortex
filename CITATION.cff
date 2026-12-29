@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you cite this preprint, please use the metadata below."
+title: "Planar Viscous Flow Forgets Its Obstacles and Converges to the Lamb–Oseen Vortex, However Strong the Circulation"
+type: article
+authors:
+  - family-names: "Goel"
+    given-names: "Dave"
+    orcid: "https://orcid.org/0009-0008-7568-1943"
+version: "v1"
+date-released: 2026-12-29
+doi: "10.5281/zenodo.25769929"
+repository-code: "https://github.com/david44hello/paper_viscous_flow_obstacles_lamb_oseen_vortex"
