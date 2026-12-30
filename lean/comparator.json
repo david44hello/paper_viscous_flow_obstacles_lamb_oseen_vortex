@@ -1,0 +1,17 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "ExteriorFlow.two_time_energy",
+    "ExteriorFlow.positive_and_energy",
+    "ExteriorFlow.whole_plane",
+    "ExteriorFlow.convergence_and_decay"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
